@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Swip</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="icon" type="image/png" href="logo.png">
+    <style>
+        :root {
+            --purple-light: #c77dff;
+            --purple-dark: #7b2cbf;
+            --purple-deep: #3c096c;
+            --purple-glow: rgba(199, 125, 255, 0.4);
+            --bg-dark: #10002b;
+            --bg-card: #240046;
+            --text-light: #ffffff;
+            --text-muted: #c77dff;
+            --accent-pink: #e0aaff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--purple-deep) 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, var(--purple-glow) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, var(--purple-glow) 0%, transparent 50%);
+            pointer-events: none;
+            animation: ambientPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes ambientPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 30px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--purple-light), var(--accent-pink));
+            border-radius: 20px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 800;
+            box-shadow: 0 10px 40px var(--purple-glow);
+            animation: logoFloat 3s ease-in-out infinite;
+            overflow: hidden;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h1 {
+            font-family: 'Tajawal', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--text-light), var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .progress-container {
+            margin: 30px 0;
+            padding: 0 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--purple-light), var(--accent-pink));
+            border-radius: 10px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px var(--purple-glow);
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .cards-stack {
+            position: relative;
+            perspective: 1000px;
+            min-height: 500px;
+        }
+
+        .card {
+            position: absolute;
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 35px;
+            box-shadow: 
+                0 20px 60px rgba(0,0,0,0.4),
+                0 0 0 1px rgba(199, 125, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+            pointer-events: none;
+        }
+
+        .card.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+            z-index: 10;
+        }
+
+        .card.next {
+            opacity: 0.5;
+            transform: translateY(20px) scale(0.97);
+            z-index: 5;
+        }
+
+        .card-header {
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-family: 'Tajawal', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-light);
+        }
+
+        .card-desc {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 15px;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(199, 125, 255, 0.3);
+            border-radius: 12px;
+            color: var(--text-light);
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--purple-light);
+            background: rgba(199, 125, 255, 0.1);
+            box-shadow: 0 0 0 4px var(--purple-glow);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background: rgba(199, 125, 255, 0.08);
+            border: 2px solid rgba(199, 125, 255, 0.3);
+            position: relative;
+            padding-left: 45px;
+            font-weight: 500;
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper::after {
+            content: '▼';
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--purple-light);
+            pointer-events: none;
+            font-size: 14px;
+            transition: transform 0.3s ease;
+        }
+
+        select:focus + .select-wrapper::after {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        select option {
+            background: var(--bg-card);
+            color: var(--text-light);
+            padding: 10px;
+        }
+
+        .channel-links-container {
+            margin-top: 15px;
+        }
+
+        .channel-link-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: rgba(199, 125, 255, 0.08);
+            border: 1px solid rgba(199, 125, 255, 0.2);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .channel-link-item a {
+            color: var(--purple-light);
+            text-decoration: none;
+            flex: 1;
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        .channel-link-item a:hover {
+            text-decoration: underline;
+        }
+
+        .remove-link-btn {
+            background: rgba(255, 59, 48, 0.2);
+            border: 1px solid rgba(255, 59, 48, 0.4);
+            color: #ff3b30;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .remove-link-btn:hover {
+            background: rgba(255, 59, 48, 0.3);
+        }
+
+        .add-link-btn {
+            background: rgba(199, 125, 255, 0.15);
+            border: 1px solid var(--purple-light);
+            color: var(--purple-light);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .add-link-btn:hover {
+            background: rgba(199, 125, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .image-upload {
+            position: relative;
+            border: 2px dashed rgba(199, 125, 255, 0.4);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(199, 125, 255, 0.05);
+        }
+
+        .image-upload:hover {
+            border-color: var(--purple-light);
+            background: rgba(199, 125, 255, 0.1);
+        }
+
+        .image-upload.has-image {
+            padding: 15px;
+            border-style: solid;
+        }
+
+        .image-upload input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            cursor: pointer;
+        }
+
+        .upload-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+            opacity: 0.6;
+        }
+
+        .upload-text {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .image-preview {
+            display: none;
+            max-width: 100%;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .image-preview.show {
+            display: block;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        button:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, var(--purple-light), var(--accent-pink));
+            color: white;
+            box-shadow: 0 8px 25px var(--purple-glow);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px var(--purple-glow);
+        }
+
+        .btn-back {
+            background: rgba(255,255,255,0.08);
+            color: var(--text-light);
+            border: 2px solid rgba(199, 125, 255, 0.3);
+        }
+
+        .btn-back:hover {
+            background: rgba(255,255,255,0.12);
+            border-color: var(--purple-light);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .success-screen {
+            display: none;
+            text-align: center;
+            padding: 50px 30px;
+            animation: fadeInScale 0.6s ease-out;
+        }
+
+        .success-screen.show {
+            display: block;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .success-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: successPop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes successPop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .success-title {
+            font-family: 'Tajawal', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .success-message {
+            color: var(--text-muted);
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .card-title {
+                font-size: 20px;
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(199, 125, 255, 0.2);
+            border-top: 4px solid var(--purple-light);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Custom Notification Styles */
+        .notification {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%) translateX(400px);
+            background: linear-gradient(135deg, var(--bg-card), var(--purple-dark));
+            border: 2px solid var(--purple-light);
+            border-radius: 16px;
+            padding: 20px 25px;
+            min-width: 320px;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px var(--purple-glow);
+            z-index: 9999;
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), opacity 0.3s ease;
+            opacity: 0;
+        }
+
+        .notification.show {
+            transform: translateY(-50%) translateX(0);
+            opacity: 1;
+        }
+
+        .notification.hide {
+            transform: translateY(-50%) translateX(400px);
+            opacity: 0;
+        }
+
+        .notification-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .notification-icon {
+            font-size: 28px;
+            animation: notifPulse 1s ease-in-out;
+        }
+
+        @keyframes notifPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .notification-title {
+            font-family: 'Tajawal', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .notification-message {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-right: 40px;
+        }
+
+        .notification-close {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: var(--text-light);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.2s ease;
+        }
+
+        .notification-close:hover {
+            background: rgba(255,255,255,0.2);
+            transform: rotate(90deg);
+        }
+
+        .notification.error {
+            border-color: #ff3b30;
+        }
+
+        .notification.error .notification-header {
+            color: #ff3b30;
+        }
+
+        .notification.success {
+            border-color: #34c759;
+        }
+
+        .notification.success .notification-header {
+            color: #34c759;
+        }
+
+        /* Security Warning Overlay */
+        .security-warning {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 0, 0, 0.95);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 99999;
+            display: none;
+            text-align: center;
+            font-size: 1.5rem;
+            animation: warningPulse 0.5s ease-out;
+        }
+
+        .security-warning.show {
+            display: block;
+        }
+
+        @keyframes warningPulse {
+            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <!-- ضع رابط شعار السيرفر هنا -->
+                <img src="logo.gif" alt="Swip Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='🎬'">
+            </div>
+            <h1>انضم لفريق صناع محتوى سويب</h1>
+            <p class="subtitle">نبحث عن مبدعين مميزين</p>
+        </header>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-text" id="progressText">السؤال 1 من 8</div>
+        </div>
+
+        <div class="cards-stack" id="cardsStack">
+            <!-- Card 1: الاسم الحقيقي واسم الشهرة -->
+            <div class="card active" data-step="1">
+                <div class="card-header">
+                    <h2 class="card-title">ما اسمك؟</h2>
+                    <p class="card-desc">عرّفنا بنفسك</p>
+                </div>
+                <div class="form-group">
+                    <label>الاسم الحقيقي</label>
+                    <input type="text" id="realName" placeholder="أدخل اسمك الحقيقي" required>
+                </div>
+                <div class="form-group">
+                    <label>اسم الشهرة</label>
+                    <input type="text" id="stageName" placeholder="أدخل اسم الشهرة أو اسمك في القناة" required>
+                </div>
+                <div class="btn-container">
+                    <button class="btn-next" onclick="nextCard()">التالي ←</button>
+                </div>
+            </div>
+
+            <!-- Card 2: العمر -->
+            <div class="card" data-step="2">
+                <div class="card-header">
+                    <h2 class="card-title">كم عمرك؟</h2>
+                    <p class="card-desc">نحتاج لمعرفة عمرك</p>
+                </div>
+                <div class="form-group">
+                    <label>العمر</label>
+                    <input type="number" id="age" placeholder="أدخل عمرك" min="13" max="100" required>
+                </div>
+                <div class="btn-container">
+                    <button class="btn-back" onclick="prevCard()">← رجوع</button>
+                    <button class="btn-next" onclick="nextCard()">التالي ←</button>
+                </div>
+            </div>
+
+            <!-- Card 3: ايش راح تقدم لـSwip -->
+            <div class="card" data-step="3">
+                <div class="card-header">
+                    <h2 class="card-title">ايش راح تقدم لـSwip؟</h2>
+                    <p class="card-desc">أخبرنا عن خططك ومساهمتك</p>
+                </div>
+                <div class="form-group">
+                    <label>ماذا ستقدم؟</label>
+                    <textarea id="contribution" placeholder="اشرح ايش راح تقدم للسيرفر وكيف راح تساهم في تطويره..." rows="5" required></textarea>
+                </div>
+                <div class="btn-container">
+                    <button class="btn-back" onclick="prevCard()">← رجوع</button>
+                    <button class="btn-next" onclick="nextCard()">التالي ←</button>
+                </div>
+            </div>
+
+            <!-- Card 4: المنصات -->
+            <div class="card" data-step="4">
+                <div class="card-header">
+                    <h2 class="card-title">ما هي منصاتك؟</h2>
+                    <p class="card-desc">اختر المنصات التي تنشر عليها</p>
+                </div>
+                <div class="form-group">
+                    <label>المنصة الأساسية</label>
+                    <div class="select-wrapper">
+                        <select id="platform" required>
+                            <option value="">اختر المنصة</option>
+                            <option value="youtube">يوتيوب - YouTube</option>
+                            <option value="twitch">تويتش - Twitch</option>
+                            <option value="tiktok">تيك توك - TikTok</option>
+                            <option value="instagram">إنستقرام - Instagram</option>
+                            <option value="twitter">تويتر/X - Twitter/X</option>
+                            <option value="kick">كيك - Kick</option>
+                            <option value="snapchat">سناب شات - Snapchat</option>
+                            <option value="other">أخرى - Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="btn-container">
+                    <button class="btn-back" onclick="prevCard()">← رجوع</button>
+                    <button class="btn-next" onclick="nextCard()">التالي ←</button>
+                </div>
+            </div>
+
+            <!-- Card 5: عدد المتابعين -->
+            <div class="card" data-step="5">
+                <div class="card-header">
+                    <h2 class="card-title">كم عدد متابعينك؟</h2>
+                    <p class="card-desc">في المنصة الأساسية</p>
+                </div>
+                <div class="form-group">
+                    <label>عدد المتابعين/المشتركين</label>
+                    <input type="text" id="followers" placeholder="مثال: 10K أو 50,000" required>
+                </div>
+                <div class="btn-container">
+                    <button class="btn-back" onclick="prevCard()">← رجوع</button>
+                    <button class="btn-next" onclick="nextCard()">التالي ←</button>
+                </div>
+            </div>
+
+            <!-- Card 6: روابط القنوات -->
+            <div class="card" data-step="6">
+                <div class="card-header">
+                    <h2 class="card-title">روابط قنواتك</h2>
+                    <p class="card-desc">أضف روابط جميع قنواتك على المنصات المختلفة</p>
+                </div>
+                <div class="form-group">
+                    <label>أضف رابط القناة</label>
+                    <input type="url" id="channelLinkInput" placeholder="https://youtube.com/@username">
+                    <button class="add-link-btn" onclick="addChannelLink()">+ إضافة الرابط</button>
+                </div>
+                <div class="channel-links-container" id="channelLinksList"></div>
+                <div class="btn-container" style="margin-top: 20px;">
+                    <button class="btn-back" onclick="prevCard()">← رجوع</button>
+                    <button class="btn-next" onclick="nextCard()">التالي ←</button>
+                </div>
+            </div>
+
+            <!-- Card 7: نبذة مختصرة -->
+            <div class="card" data-step="7">
+                <div class="card-header">
+                    <h2 class="card-title">نبذة مختصرة عن محتواك</h2>
+                    <p class="card-desc">أخبرنا عن محتواك وما يميزك</p>
+                </div>
+                <div class="form-group">
+                    <label>نبذة عن المحتوى</label>
+                    <textarea id="description" placeholder="اكتب نبذة عن نوع المحتوى الذي تقدمه، أسلوبك، وما يميزك عن غيرك..." rows="5" required></textarea>
+                </div>
+                <div class="btn-container">
+                    <button class="btn-back" onclick="prevCard()">← رجوع</button>
+                    <button class="btn-next" onclick="nextCard()">التالي ←</button>
+                </div>
+            </div>
+
+            <!-- Card 8: معلومات الديسكورد والإحصائيات -->
+            <div class="card" data-step="8">
+                <div class="card-header">
+                    <h2 class="card-title">معلومات الديسكورد والإحصائيات</h2>
+                    <p class="card-desc">آخر خطوة!</p>
+                </div>
+                <div class="form-group">
+                    <label>اسمك في الديسكورد</label>
+                    <input type="text" id="discordUsername" placeholder="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Discord User ID</label>
+                    <input type="text" id="discordId" placeholder="123456789012345678" required>
+                </div>
+                <div class="form-group">
+                    <label>صورة الإحصائيات</label>
+                    <div class="image-upload" id="imageUpload">
+                        <input type="file" id="statsImage" accept="image/*" onchange="handleImageUpload(event)">
+                        <div class="upload-icon">📊</div>
+                        <div class="upload-text">اضغط لرفع صورة الإحصائيات</div>
+                        <img class="image-preview" id="imagePreview">
+                    </div>
+                </div>
+                <div class="btn-container">
+                    <button class="btn-back" onclick="prevCard()">← رجوع</button>
+                    <button class="btn-next" onclick="submitApplication()">إرسال الطلب ✓</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>جاري إرسال طلبك...</p>
+        </div>
+
+        <div class="success-screen" id="successScreen">
+            <div class="success-icon">✅</div>
+            <h2 class="success-title">تم إرسال طلبك بنجاح!</h2>
+            <p class="success-message">شكراً لك على التقديم. سنراجع طلبك وسنتواصل معك قريباً عبر الديسكورد.</p>
+            <button class="btn-next" onclick="location.reload()">تقديم طلب جديد</button>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div class="notification" id="notification">
+        <button class="notification-close" onclick="hideNotification()">×</button>
+        <div class="notification-header">
+            <span class="notification-icon" id="notifIcon">⚠️</span>
+            <span class="notification-title" id="notifTitle">تنبيه</span>
+        </div>
+        <div class="notification-message" id="notifMessage">رسالة</div>
+    </div>
+
+    <!-- Security Warning -->
+    <div class="security-warning" id="securityWarning">
+        ⚠️ تحذير أمني!<br>
+        تم رصد محاولة وصول غير مصرح بها<br>
+        المحاولة مسجلة
+    </div>
+
+    <script>
+        // ==================== SECURITY PROTECTION CODE ====================
+        
+        // منع الضغط بزر الماوس الأيمن
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            showSecurityWarning();
+            return false;
+        });
+
+        // منع اختصارات لوحة المفاتيح
+        document.addEventListener('keydown', function(e) {
+            // منع F12
+            if (e.keyCode === 123) {
+                e.preventDefault();
+                showSecurityWarning();
+                return false;
+            }
+            
+            // منع Ctrl+Shift+I
+            if (e.ctrlKey && e.shiftKey && e.keyCode === 73) {
+                e.preventDefault();
+                showSecurityWarning();
+                return false;
+            }
+            
+            // منع Ctrl+Shift+J
+            if (e.ctrlKey && e.shiftKey && e.keyCode === 74) {
+                e.preventDefault();
+                showSecurityWarning();
+                return false;
+            }
+            
+            // منع Ctrl+U (view source)
+            if (e.ctrlKey && e.keyCode === 85) {
+                e.preventDefault();
+                showSecurityWarning();
+                return false;
+            }
+            
+            // منع Ctrl+Shift+C
+            if (e.ctrlKey && e.shiftKey && e.keyCode === 67) {
+                e.preventDefault();
+                showSecurityWarning();
+                return false;
+            }
+            
+            // منع Ctrl+S (حفظ الصفحة)
+            if (e.ctrlKey && e.keyCode === 83) {
+                e.preventDefault();
+                showSecurityWarning();
+                return false;
+            }
+        });
+
+        // كشف فتح DevTools من خلال حجم النافذة
+        let devtools = {open: false};
+        let threshold = 160;
+        
+        const detectDevTools = () => {
+            const widthThreshold = window.outerWidth - window.innerWidth > threshold;
+            const heightThreshold = window.outerHeight - window.innerHeight > threshold;
+            
+            if (widthThreshold || heightThreshold) {
+                if (!devtools.open) {
+                    devtools.open = true;
+                    showSecurityWarning();
+                }
+            } else {
+                devtools.open = false;
+            }
+        };
+        
+        setInterval(detectDevTools, 500);
+
+        // كشف DevTools باستخدام debugger
+        setInterval(() => {
+            const startTime = performance.now();
+            debugger;
+            const endTime = performance.now();
+            
+            if (endTime - startTime > 100) {
+                showSecurityWarning();
+            }
+        }, 1000);
+
+        // منع السحب والإفلات
+        document.addEventListener('dragstart', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // منع تحديد النص
+        document.addEventListener('selectstart', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // منع النسخ
+        document.addEventListener('copy', function(e) {
+            e.preventDefault();
+            showSecurityWarning();
+            return false;
+        });
+
+        // حماية الكونسول
+        (function() {
+            const noop = function() {};
+            const methods = ['log', 'debug', 'info', 'warn', 'error', 'table', 'trace', 'dir', 'dirxml', 'group', 'groupCollapsed', 'groupEnd', 'clear', 'count', 'assert', 'profile', 'profileEnd'];
+            
+            methods.forEach(function(method) {
+                console[method] = noop;
+            });
+        })();
+
+        // كشف محاولات فتح DevTools بطرق مختلفة
+        const element = new Image();
+        Object.defineProperty(element, 'id', {
+            get: function() {
+                showSecurityWarning();
+                throw new Error('DevTools detected!');
+            }
+        });
+
+        // حماية من iframe
+        if (window.self !== window.top) {
+            window.top.location = window.self.location;
+        }
+
+        // دالة عرض التحذير الأمني
+        function showSecurityWarning() {
+            const warning = document.getElementById('securityWarning');
+            warning.classList.add('show');
+            
+            setTimeout(() => {
+                warning.classList.remove('show');
+            }, 3000);
+        }
+
+        // حماية إضافية: مراقبة أحجام النوافذ
+        (function() {
+            let checkStatus;
+            const el = new Image();
+            
+            Object.defineProperty(el, 'id', {
+                get: function() {
+                    checkStatus = true;
+                    throw new Error('Dev tools detected');
+                }
+            });
+            
+            requestAnimationFrame(function check() {
+                checkStatus = false;
+                console.dir(el);
+                if (checkStatus) {
+                    showSecurityWarning();
+                }
+                requestAnimationFrame(check);
+            });
+        })();
+
+        // ==================== APPLICATION CODE ====================
+        
+        let currentStep = 1;
+        const totalSteps = 8;
+        let imageData = null;
+        let imageFile = null;
+        let channelLinks = [];
+        let notificationTimeout;
+
+        // Notification Functions
+        function showNotification(message, type = 'warning', title = 'تنبيه') {
+            const notification = document.getElementById('notification');
+            const icon = document.getElementById('notifIcon');
+            const titleEl = document.getElementById('notifTitle');
+            const messageEl = document.getElementById('notifMessage');
+
+            // Clear previous timeout
+            if (notificationTimeout) {
+                clearTimeout(notificationTimeout);
+            }
+
+            // Remove previous type classes
+            notification.classList.remove('error', 'success', 'warning');
+            
+            // Set icon and title based on type
+            if (type === 'error') {
+                icon.textContent = '❌';
+                titleEl.textContent = title || 'خطأ';
+                notification.classList.add('error');
+            } else if (type === 'success') {
+                icon.textContent = '✅';
+                titleEl.textContent = title || 'نجح';
+                notification.classList.add('success');
+            } else {
+                icon.textContent = '⚠️';
+                titleEl.textContent = title || 'تنبيه';
+            }
+
+            messageEl.textContent = message;
+
+            // Show notification
+            notification.classList.remove('hide');
+            notification.classList.add('show');
+
+            // Auto hide after 4 seconds
+            notificationTimeout = setTimeout(() => {
+                hideNotification();
+            }, 4000);
+        }
+
+        function hideNotification() {
+            const notification = document.getElementById('notification');
+            notification.classList.remove('show');
+            notification.classList.add('hide');
+        }
+
+        function updateProgress() {
+            const progress = (currentStep / totalSteps) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `السؤال ${currentStep} من ${totalSteps}`;
+        }
+
+        function addChannelLink() {
+            const input = document.getElementById('channelLinkInput');
+            const url = input.value.trim();
+            
+            if (!url) {
+                showNotification('الرجاء إدخال رابط صحيح', 'warning');
+                return;
+            }
+
+            if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                showNotification('الرجاء إدخال رابط كامل يبدأ بـ http:// أو https://', 'warning');
+                return;
+            }
+
+            channelLinks.push(url);
+            displayChannelLinks();
+            input.value = '';
+            showNotification('تم إضافة الرابط بنجاح!', 'success');
+        }
+
+        function displayChannelLinks() {
+            const container = document.getElementById('channelLinksList');
+            container.innerHTML = '';
+            
+            channelLinks.forEach((link, index) => {
+                const linkItem = document.createElement('div');
+                linkItem.className = 'channel-link-item';
+                linkItem.innerHTML = `
+                    <a href="${link}" target="_blank">${link}</a>
+                    <button class="remove-link-btn" onclick="removeChannelLink(${index})">✕</button>
+                `;
+                container.appendChild(linkItem);
+            });
+        }
+
+        function removeChannelLink(index) {
+            channelLinks.splice(index, 1);
+            displayChannelLinks();
+            showNotification('تم حذف الرابط', 'success');
+        }
+
+        function nextCard() {
+            const currentCard = document.querySelector(`.card[data-step="${currentStep}"]`);
+            
+            if (!validateStep(currentStep)) {
+                return;
+            }
+
+            if (currentStep < totalSteps) {
+                currentCard.classList.remove('active');
+                currentCard.classList.add('next');
+                
+                setTimeout(() => {
+                    currentCard.classList.remove('next');
+                    currentStep++;
+                    updateCards();
+                    updateProgress();
+                }, 100);
+            }
+        }
+
+        function prevCard() {
+            if (currentStep > 1) {
+                const currentCard = document.querySelector(`.card[data-step="${currentStep}"]`);
+                currentCard.classList.remove('active');
+                
+                currentStep--;
+                updateCards();
+                updateProgress();
+            }
+        }
+
+        function updateCards() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                const step = parseInt(card.dataset.step);
+                card.classList.remove('active', 'next');
+                
+                if (step === currentStep) {
+                    card.classList.add('active');
+                } else if (step === currentStep + 1) {
+                    card.classList.add('next');
+                }
+            });
+        }
+
+        function validateStep(step) {
+            switch(step) {
+                case 1:
+                    const realName = document.getElementById('realName').value.trim();
+                    const stageName = document.getElementById('stageName').value.trim();
+                    if (!realName || !stageName) {
+                        showNotification('الرجاء إدخال الاسم الحقيقي واسم الشهرة', 'warning');
+                        return false;
+                    }
+                    break;
+                case 2:
+                    const age = document.getElementById('age').value.trim();
+                    if (!age || age < 13) {
+                        showNotification('الرجاء إدخال عمر صحيح (13 سنة فما فوق)', 'warning');
+                        return false;
+                    }
+                    break;
+                case 3:
+                    const contribution = document.getElementById('contribution').value.trim();
+                    if (!contribution || contribution.length < 20) {
+                        showNotification('الرجاء كتابة وصف مفصل (على الأقل 20 حرف)', 'warning');
+                        return false;
+                    }
+                    break;
+                case 4:
+                    const platform = document.getElementById('platform').value;
+                    if (!platform) {
+                        showNotification('الرجاء اختيار المنصة الأساسية', 'warning');
+                        return false;
+                    }
+                    break;
+                case 5:
+                    const followers = document.getElementById('followers').value.trim();
+                    if (!followers) {
+                        showNotification('الرجاء إدخال عدد المتابعين', 'warning');
+                        return false;
+                    }
+                    break;
+                case 6:
+                    if (channelLinks.length === 0) {
+                        showNotification('الرجاء إضافة رابط واحد على الأقل', 'warning');
+                        return false;
+                    }
+                    break;
+                case 7:
+                    const desc = document.getElementById('description').value.trim();
+                    if (!desc || desc.length < 30) {
+                        showNotification('الرجاء كتابة نبذة مفصلة (على الأقل 30 حرف)', 'warning');
+                        return false;
+                    }
+                    break;
+                case 8:
+                    const discordUsername = document.getElementById('discordUsername').value.trim();
+                    const discordId = document.getElementById('discordId').value.trim();
+                    if (!discordUsername || !discordId) {
+                        showNotification('الرجاء إدخال معلومات الديسكورد', 'warning');
+                        return false;
+                    }
+                    if (!imageFile) {
+                        showNotification('الرجاء رفع صورة الإحصائيات', 'warning');
+                        return false;
+                    }
+                    break;
+            }
+            return true;
+        }
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                imageFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    imageData = e.target.result;
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = imageData;
+                    preview.classList.add('show');
+                    document.getElementById('imageUpload').classList.add('has-image');
+                    document.querySelector('.upload-icon').style.display = 'none';
+                    document.querySelector('.upload-text').textContent = 'تم رفع الصورة ✓';
+                    showNotification('تم رفع الصورة بنجاح!', 'success');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function submitApplication() {
+            if (!validateStep(8)) {
+                return;
+            }
+
+            const formData = {
+                realName: document.getElementById('realName').value,
+                stageName: document.getElementById('stageName').value,
+                age: document.getElementById('age').value,
+                contribution: document.getElementById('contribution').value,
+                platform: document.getElementById('platform').value,
+                followers: document.getElementById('followers').value,
+                channelLinks: channelLinks,
+                description: document.getElementById('description').value,
+                discordUsername: document.getElementById('discordUsername').value,
+                discordId: document.getElementById('discordId').value
+            };
+
+            document.getElementById('cardsStack').style.display = 'none';
+            document.getElementById('loading').classList.add('show');
+
+            // ضع رابط الـ Webhook هنا
+            const DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1454717665896824975/vDXbEJbA3ybX466vaWFV0vzXtbJjzJVYdYo8nCGX1t5YDPVwnyy7uNDhUNoDrHR4cnTD';
+
+            try {
+                const linksFormatted = formData.channelLinks.map((link, i) => `${i + 1}. ${link}`).join('\n');
+
+                const embed = {
+                    title: '🎬 طلب انضمام جديد - صناع محتوى Swip',
+                    color: 0xc77dff,
+                    fields: [
+                        {
+                            name: '👤 الاسم الحقيقي',
+                            value: formData.realName,
+                            inline: true
+                        },
+                        {
+                            name: '🌟 اسم الشهرة',
+                            value: formData.stageName,
+                            inline: true
+                        },
+                        {
+                            name: '🎂 العمر',
+                            value: formData.age,
+                            inline: true
+                        },
+                        {
+                            name: '💡 ما سيقدمه لـSwip',
+                            value: formData.contribution,
+                            inline: false
+                        },
+                        {
+                            name: '📱 المنصة الأساسية',
+                            value: formData.platform,
+                            inline: true
+                        },
+                        {
+                            name: '👥 عدد المتابعين',
+                            value: formData.followers,
+                            inline: true
+                        },
+                        {
+                            name: '🔗 روابط القنوات',
+                            value: linksFormatted || 'لا توجد روابط',
+                            inline: false
+                        },
+                        {
+                            name: '📄 نبذة عن المحتوى',
+                            value: formData.description,
+                            inline: false
+                        },
+                        {
+                            name: '💬 Discord Username',
+                            value: formData.discordUsername,
+                            inline: true
+                        },
+                        {
+                            name: '🆔 Discord ID',
+                            value: `<@${formData.discordId}>`,
+                            inline: true
+                        }
+                    ],
+                    image: {
+                        url: 'attachment://stats.png'
+                    },
+                    footer: {
+                        text: 'نظام تقديم صناع المحتوى - Swip'
+                    },
+                    timestamp: new Date().toISOString()
+                };
+
+                const webhookData = new FormData();
+                webhookData.append('file', imageFile, 'stats.png');
+                
+                const payload = {
+                    content: `🔔 **طلب انضمام جديد من ${formData.stageName}!**`,
+                    embeds: [embed]
+                };
+                
+                webhookData.append('payload_json', JSON.stringify(payload));
+
+                const response = await fetch(DISCORD_WEBHOOK_URL, {
+                    method: 'POST',
+                    body: webhookData
+                });
+
+                document.getElementById('loading').classList.remove('show');
+
+                if (response.ok) {
+                    document.getElementById('successScreen').classList.add('show');
+                } else {
+                    showNotification('حدث خطأ في الإرسال. الرجاء المحاولة مرة أخرى.', 'error', 'خطأ في الإرسال');
+                    document.getElementById('cardsStack').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('loading').classList.remove('show');
+                showNotification('حدث خطأ في الإرسال. تأكد من صحة رابط الـ Webhook.', 'error', 'خطأ في الاتصال');
+                document.getElementById('cardsStack').style.display = 'block';
+            }
+        }
+
+        updateProgress();
+    </script>
+</body>
+</html>
